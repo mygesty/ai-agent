@@ -1,3 +1,28 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+# !diff(1:9)+
+catalog:
+  next: 16.2.6
+  react: ^19.2.6
+  react-dom: ^19.2.6
+  "@types/node": ^22.15.3
+  "@types/react": 19.2.14
+  "@types/react-dom": 19.2.3
+  eslint: ^9.39.1
+  typescript: 5.9.2
+  tailwindcss: ^4.3.0
+  "@tailwindcss/postcss": ^4.3.0
+  "@radix-ui/react-label": "^2.1.8"
+  "@radix-ui/react-separator": "^1.1.8"
+  "@radix-ui/react-slot": "^1.2.4"
+  "class-variance-authority": "^0.7.1"
+  "clsx": "^2.1.1"
+  "tailwind-merge": "^3.6.0"
+  "zod": "^4.4.3"
+  "hono": "^4.12.18"
