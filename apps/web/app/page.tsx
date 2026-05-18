@@ -7,15 +7,16 @@ import {
   type PingResponse,
 } from '@repo/contracts'
 import { hc, type InferResponseType } from 'hono/client'
+import { getWebServerEnv } from '../src/env.server'
+import { WebEnvBadge } from '../src/web-env-badge'
 
-const apiBaseUrl = process.env.API_BASE_URL ?? 'http://127.0.0.1:8787'
 const rpcPayload: PingRequest = { name: 'web' }
 
 type PingRpcResponse = InferResponseType<
   ReturnType<typeof hc<AppType>>['rpc']['system']['ping']['$post']
 >
 
-async function getPingResponse(): Promise<PingRpcResponse> {
+async function getPingResponse(apiBaseUrl: string): Promise<PingRpcResponse> {
   const client = hc<AppType>(apiBaseUrl)
 
   try {
@@ -39,11 +40,12 @@ async function getPingResponse(): Promise<PingRpcResponse> {
   }
 }
 
-const pingResult = await getPingResponse()
+const pingResult = await getPingResponse(process.env.API_BASE_URL ?? 'http://127.0.0.1:8787')
 const requestBody = JSON.stringify(rpcPayload, null, 2)
 const responseBody = JSON.stringify(pingResult, null, 2)
 
 const HomePage = () => {
+  const env = JSON.stringify(getWebServerEnv(), null, 2)
   return (
     <section className="py-10">
       <Card className="overflow-hidden border border-border bg-background shadow-soft">
@@ -77,7 +79,14 @@ const HomePage = () => {
                 {responseBody}
               </pre>
             </div>
+            <div className="rounded-2xl border border-border bg-muted/40 p-4">
+              <p className="text-sm font-medium text-foreground">Environment</p>
+              <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-all text-xs leading-6 text-muted-foreground">
+                {env}
+              </pre>
+            </div>
           </div>
+          <WebEnvBadge />
         </CardContent>
       </Card>
     </section>

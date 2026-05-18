@@ -60,3 +60,10 @@ export function buildFailure<E = unknown>(
 ): ApiFailure<E> {
   return { ok: false, error, meta }
 }
+
+export function createMeta(): ApiMeta {
+  return {
+    requestId: crypto.randomUUID(),
+    timestamp: new Date().toISOString(),
+  }
+}
