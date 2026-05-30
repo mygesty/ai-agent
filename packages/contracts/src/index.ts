@@ -38,6 +38,12 @@ export interface ApiFailure<E = unknown> {
 
 export type ApiResponse<T, E = unknown> = ApiSuccess<T> | ApiFailure<E>
 
+export type HealthResponse = {
+  status: 'ok' | 'error'
+  uptime: number
+  version: string
+}
+
 export const PingRequestSchema = z.object({
   name: z.string().trim().min(1),
 })

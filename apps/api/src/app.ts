@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { getApiEnv, ApiEnv } from './env'
 import { BizCode, buildFailure, buildSuccess, createMeta, PingRequestSchema } from '@repo/contracts'
-import { validator } from 'hono/validator'
+import { zValidator } from '@hono/zod-validator'
 
 const app = new Hono<{
   Bindings: {
@@ -22,24 +22,23 @@ const routes = app
         createMeta()
       )
     )
-  }).post('/rpc/system/ping', validator('json', (value, c) => {
-    const parsed = PingRequestSchema.safeParse(value)
+  }).post('/rpc/system/ping', zValidator('json', PingRequestSchema, (result, c) => {
     
-    if (!parsed.success) {
-      return c.json(
-        buildFailure(
-          {
-            code: BizCode.COMMON_INVALID_REQUEST,
-            message: 'Invalid request payload',
-            details: parsed.error.flatten(),
-          },
-          createMeta()
-        ),
-        400
-      )
+    if (result.success) {
+      return
     }
 
-    return parsed.data
+    return c.json(
+      buildFailure(
+        {
+          code: BizCode.COMMON_INVALID_REQUEST,
+          message: 'Invalid request payload',
+          details: result.error.message,
+        },
+        createMeta()
+      ),
+      400
+    )
   }),
   (c) => {
     const payload = c.req.valid('json')
